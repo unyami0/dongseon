@@ -1,6 +1,6 @@
 import {compareRoutes, MockTransitProvider} from './route-engine.js';
 import {searchPlaces} from './place-provider.js';
-import {renderMap} from './map-view.js';
+import {renderMap, mapSource} from './map-view.js';
 const selectedPlaces=new Map();
 const nameOf=s=>selectedPlaces.get(s)?.name||s;
 const placeLabel=place=>place.name+' · '+(place.address||place.lat.toFixed(4)+', '+place.lon.toFixed(4))+' ['+place.id+']';
@@ -171,6 +171,12 @@ $('tipClose').onclick=()=>tipDialog.close();
 $('tipForm').onsubmit=e=>{e.preventDefault();const place=$('tipPlace').value.trim(),text=$('tipText').value.trim();if(!place||!text)return;tips.unshift({place,category:$('tipCategory').value,text});saveTips();renderTips();tipDialog.close();};
 $('tips').onclick=e=>{const b=e.target.closest('[data-tip-delete]');if(b){tips.splice(+b.dataset.tipDelete,1);saveTips();renderTips();}};
 renderTips();renderStops();syncControls();run();
+// 카카오가 준비되면 출처·안내 문구를 카카오 기준으로 바꾼다.
+mapSource.then(source=>{if(source!=='kakao')return;
+ $('searchHelp').textContent='장소명을 입력하면 카카오 장소 후보가 자동으로 뜹니다.';
+ $('credits').innerHTML='지도·장소 데이터: <a href="https://map.kakao.com" target="_blank" rel="noopener noreferrer">카카오맵</a>';
+ $('dataNote').textContent='장소 검색과 지도는 카카오를 이용하며, 입력한 검색어는 카카오에 전송됩니다. 경로, 이동시간, 교통수단, 신호 대기는 실제 교통 데이터가 아닌 시뮬레이션이므로 길찾기에 사용하지 마세요.';
+});
 // PWA: 홈 화면 설치와 오프라인 화면. 서비스 워커는 https 또는 localhost에서만 동작한다.
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 let installPrompt=null;
