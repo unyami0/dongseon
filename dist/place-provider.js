@@ -5,7 +5,8 @@ const cache=new Map();
 export async function searchPlaces(query, signal){
  const q=query.trim();if(q.length<2)return [];
  if(cache.has(q))return cache.get(q);
- const url=new URL(endpoint);url.search=new URLSearchParams({q,limit:'8',bbox:'124,33,132,39',lat:'37.56',lon:'126.98'});
+ const url=new URL(endpoint);// lang=default: 브라우저 언어가 영어여도 영어 이름(Gwanghwamun Gate) 대신 현지 이름(광화문)을 받는다.
+ url.search=new URLSearchParams({q,limit:'8',bbox:'124,33,132,39',lat:'37.56',lon:'126.98',lang:'default'});
  const response=await fetch(url,{signal,credentials:'omit'});
  if(!response.ok)throw Error('Place lookup unavailable');
  const data=await response.json();
